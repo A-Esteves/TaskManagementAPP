@@ -1,0 +1,702 @@
+openapi: 3.0.1
+info:
+  title: Chelas 2023 API
+  description: This is a simple API, which let us create boards to insert a list with certain information provided in cards
+  contact:
+    email: you@your-company.com
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.0
+servers:
+  - description: Localhost server for testing API
+    url: http://localhost:9000/
+  - description: Server for testing Render with deploy
+    url: https://service-ls-2223-2-leic42d-g13.onrender.com/
+tags:
+  - name: Boards
+    description: Operations about the boards
+  - name: users
+    description: Operations about user
+paths:
+  /users:
+    post:
+      tags:
+      - users
+      summary: Create User
+      description: Creates a new user
+      operationId: createuserWEBAPI
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: User to add
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string  
+              required:
+              - name
+              - email
+              - password
+      responses:
+        201:
+          description: user created
+          content: {}
+        400:
+          description: Invalid input
+          content: {}
+    get:
+      tags:
+      - users
+      summary: get User
+      description: Get the information of a user
+      operationId: getuserdetailsWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+      - name: email
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: search results matching criteria
+          content: {}
+        400:
+          description: bad input parameter
+          content: {}
+        401:
+          description: User not found
+          content: {}
+    delete:
+      tags:
+      - users
+      summary: delete user
+      description: deletes a specific user
+      operationId: DeleteUserWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+      - name: email
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: successful operation
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+  /users/search:
+    get:
+      tags:
+      - users
+      summary: Get user boards
+      description: get all boards that a user has acess
+      operationId: SearchUserBoardsWebAPI
+      security:
+        - bearerAuth: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: name
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: NList
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        201:
+          description: Board Created
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+        404:
+          description: Boards not found
+          content: {}
+  /users/login:
+    get:
+      tags:
+      - users
+      summary: Login user
+      description: Login user to have acess to API
+      operationId: loginUserWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+      - name: email
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: password
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: search results matching criteria
+          content: {}
+        400:
+          description: bad input parameter
+          content: {}
+  /Boards:
+    post:
+      tags:
+      - Boards
+      summary: Create Board
+      description: Creates a new Board
+      operationId: CreateBoardWebAPi
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Board to add
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+              required:
+              - name
+              - description
+      responses:
+        201:
+          description: user created
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+  /Boards/{BoardName}:                
+    delete:
+      tags:
+      - Boards
+      summary: Delete board
+      description: Delete a Board
+      operationId: DeleteBoardWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+      - name: BoardName
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: Board eliminated
+          content: {}
+        401:
+          description: User not found
+          content: {}
+        404:
+          description: Board not found
+          content: {}
+    get:
+      tags:
+      - Boards
+      summary: get board info
+      description: get information of a Board
+      operationId: getinfoboardWEBAPI
+      security:
+        - bearerAuth: []
+      parameters:
+      - name: BoardName
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: result matching criteria
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+  /Boards/{BoardName}/users:     
+    put:
+      tags:
+      - Boards
+      summary: Add user to board
+      description: adds a user to an existing board
+      operationId: AddUsertoBoardWebAPi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: User to add
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+              required:
+              - email
+              - description
+      responses:
+        201:
+          description: Group created
+          content: {}
+        401:
+          description: User not found
+          content: {}   
+    get:
+      tags:
+      - Boards
+      summary: get users in board
+      description: get users that belong to a board
+      operationId: getusersinboardWEBAPI
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        201:
+          description: Get user 
+          content: {}
+        401:
+          description: User not found
+          content: {}
+        404:
+          description: Board not found
+          content: {}
+    delete:
+      tags:
+      - Boards
+      summary: Delete user from board
+      description: Delete a existing user from a board
+      operationId: EraseUserfromBoardWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+      - name: BoardName
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: email
+        in: query
+        required: true
+        schema:
+          type: string    
+      responses:
+        200:
+          description: user eliminated from the board
+          content: {}
+        401:
+          description: user not found
+          content: {}
+        404:
+          description: Board not found
+          content: {}
+  /Boards/{BoardName}/lists:
+    post:
+      tags:
+      - Boards
+      summary: Create List
+      description: Creates a new List in a board
+      operationId: CreateListWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: List to add
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+              required:
+              - name
+      responses:
+        201:
+          description: list created
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+    get:
+      tags:
+      - Boards
+      summary: Get all List
+      description: Get all lists from a board
+      operationId: getalllistsinboardWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        201:
+          description: Get List 
+          content: {}
+        401:
+          description: User not found
+          content: {}
+        404:
+          description: List not found
+          content: {}
+  /Boards/{BoardName}/lists/{ListID}:
+    get:
+      tags:
+      - Boards
+      summary: Get List
+      description: Get a specific list from a board
+      operationId: GetListDetailsWEBAPI
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ListID
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        201:
+          description: Get List 
+          content: {}
+        401:
+          description: User not found
+          content: {}
+        404:
+          description: List not found
+          content: {}
+    delete:
+      tags:
+      - Boards
+      summary: Delete List
+      description: Delete a List in a board
+      operationId: DeleteListWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ListID
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        201:
+          description: list created
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+  /Boards/{BoardName}/lists/{ListID}/cards:
+    get:
+      tags:
+      - Boards
+      summary: Get CArds
+      description: Get all cards from a board
+      operationId: GetAllCardsFromListWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ListID
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        201:
+          description: Get List 
+          content: {}
+        401:
+          description: User not found
+          content: {}
+        404:
+          description: List not found
+          content: {}
+    post:
+      tags:
+      - Boards
+      summary: Create Card
+      description: Create a card in a list
+      operationId: CreateCardWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ListID
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Card to add
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+              required:
+              - name
+              - description
+      responses:
+        201:
+          description: list created
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+  /Boards/{BoardName}/lists/{ListID}/cards/{CardID}:
+    get:
+      tags:
+      - Boards
+      summary: Get Card
+      description: Get a Card from a list in a board
+      operationId: GetCardInfoWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ListID
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: CardID
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        201:
+          description: Get Card 
+          content: {}
+        401:
+          description: User not found
+          content: {}
+        404:
+          description: List not found
+          content: {}
+    put:
+      tags:
+      - Boards
+      summary: Move Card
+      description: Move a card from a list to another
+      operationId: MoveCardWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ListID
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: CardID
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: List id to move
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+              required:
+              - id
+      responses:
+        201:
+          description: move card
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+    delete:
+      tags:
+      - Boards
+      summary: Delete Card
+      description: Delete a Card in a List
+      operationId: DeleteCardWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ListID
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: CardID
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        201:
+          description: card deleted
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+  /Boards/{BoardName}/lists/{ListID}/cards/{CardID}/archive:
+    put:
+      tags:
+      - Boards
+      summary: Archive Card
+      description: Archive a card from a list
+      operationId: archiveCardWebApi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: BoardName
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ListID
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: CardID
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: List id to move
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        201:
+          description: move card
+          content: {}
+        400:
+          description: Invalid name supplied
+          content: {}
+        401:
+          description: User not found
+          content: {}
+          
+components:
+  securitySchemes:
+    bearerAuth:
+      type: apiKey
+      name: Authorization
+      in: header
